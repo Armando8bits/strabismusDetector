@@ -1,0 +1,6 @@
+opencv-python>=4.10,<5
+mediapipe>=0.10.21,<0.10.22
+numpy>=1.26,<2
+matplotlib>=3.8
+protobuf>=4.25.3,<5
+pytest>=8

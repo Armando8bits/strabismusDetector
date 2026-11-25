@@ -1,0 +1,22 @@
+{
+  "camara": 0,
+  "resolucion": [
+    1280,
+    960
+  ],
+  "fov_horizontal_grados": 65.0,
+  "ventana_vivo": 20,
+  "frames_persistencia": 12,
+  "duracion_ruido_s": 3.0,
+  "duracion_medicion_s": 5.0,
+  "segundos_sin_vista": 3.0,
+  "sonido": true,
+  "carpeta_resultados": "resultados",
+  "umbrales": {
+    "horizontal_mm": 1.0,
+    "vertical_mm": 0.8,
+    "refijacion_mm": 0.7,
+    "apertura_min": 0.18,
+    "giro_max": 0.2
+  }
+}
