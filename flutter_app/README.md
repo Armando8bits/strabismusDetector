@@ -18,6 +18,8 @@ flutter run                                   # en el teléfono conectado
 flutter build apk --release --target-platform android-arm64   # APK para instalar
 ```
 
+Para preparar el teléfono (depuración por USB), siga [CONFIGURAR_TELEFONO.md](CONFIGURAR_TELEFONO.md).
+
 No use `--split-per-abi`: choca con el filtro de arquitecturas de `android/app/build.gradle.kts`. La primera compilación tarda varios minutos y Gradle descarga el NDK que pide el plugin de MediaPipe. El APK de release se firma con las claves de depuración: antes de distribuir la app hay que configurar una firma propia.
 
 ### Probar en el emulador con la webcam del equipo
@@ -120,7 +122,26 @@ flutter test
 python tool/generar_paridad.py
 ```
 
-Lo que las pruebas automáticas no cubren (cámara real, iluminación, encuadre) se verifica a mano; sirve como guía el [plan de pruebas](../docs/casos_de_prueba.md) de la versión de escritorio.
+Lo que las pruebas automáticas no cubren (cámara real, iluminación, encuadre) se verifica a mano.
+
+### Pruebas manuales en el teléfono
+
+Prepare el teléfono ([CONFIGURAR_TELEFONO.md](CONFIGURAR_TELEFONO.md)) y colóquelo en un soporte, en vertical, a la altura de los ojos, a unos 40–50 cm y con luz de frente. Use la cámara frontal e **Iniciar sesión**. Anote en **Res.** `OK`, `FALLA` o `N/A`.
+
+| # | Prueba | Resultado esperado | Res. | Notas |
+|---|--------|--------------------|------|-------|
+| 1 | Mirar a la cámara | La cara se ve completa y centrada, con los puntos verdes sobre los iris | | |
+| 2 | Revisar las etiquetas | **OD** sobre el ojo derecho del paciente, que en la vista en espejo queda a la derecha | | |
+| 3 | Pulsar **Calibrar** y fijar la cámara 3 s | Un mensaje con el ruido y los umbrales | | |
+| 4 | Mirar normal 30 s | Vergencia estable y sin capturas. **Anotar entre qué valores oscila** | | |
+| 5 | Bizquear 3 s y volver a mirar normal | Una captura por la desviación y otra al normalizarse | | |
+| 6 | Salir de cuadro 5 s y pulsar **Guardar** | La vergencia muestra `--` y se guarda una captura `insuficiente` | | |
+| 7 | **Cover test** | Se completan las tres fases y aparece un resultado | | |
+| 8 | Pulsar la **X** | El informe con las capturas, la gráfica y el resumen | | |
+
+La prueba 4 indica el ruido real de la cámara del teléfono y si los umbrales actuales sirven. El [plan de pruebas](../docs/casos_de_prueba.md) de la versión de escritorio tiene casos más detallados.
+
+Al terminar, vuelva a activar el **Bloqueador automático** y apague la **depuración por USB**.
 
 ## Limitaciones
 
