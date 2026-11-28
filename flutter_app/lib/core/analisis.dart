@@ -1,6 +1,6 @@
 /// Lógica de medición de desviación ocular (Dart puro, sin cámara ni interfaz).
 ///
-/// Es el equivalente de `strabismus/analisis.py`; cualquier cambio de criterio
+/// Es el equivalente de `prototipo_python/strabismus/analisis.py`; cualquier cambio de criterio
 /// debe aplicarse en los dos (la prueba `paridad_test.dart` los compara).
 ///
 /// * Se mide la posición del IRIS (landmarks 468-477 de FaceMesh) dentro de cada

@@ -7,7 +7,7 @@ import os
 
 from . import analisis as A
 
-DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raíz del proyecto
+DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta del prototipo
 RUTA_CONFIG = os.path.join(DIR, "config.json")
 RUTA_CALIBRACION = os.path.join(DIR, "calibracion.json")
 
@@ -21,7 +21,7 @@ DEFECTO = {
     "duracion_medicion_s": 5.0,
     "segundos_sin_vista": 3.0,       # aviso si no se ve la cara (o está girada) tanto tiempo
     "sonido": True,
-    "carpeta_resultados": "resultados",   # relativa a la raíz del proyecto (o ruta absoluta)
+    "carpeta_resultados": "resultados",   # relativa a la carpeta del prototipo (o ruta absoluta)
     "umbrales": dataclasses.asdict(A.UMBRALES_DEFECTO),
 }
 

@@ -1,6 +1,6 @@
 /// Configuración (config.json) y calibración guardada (calibracion.json).
 ///
-/// Equivalente de `strabismus/config.py`. En el teléfono, `camara` y
+/// Equivalente de `prototipo_python/strabismus/config.py`. En el teléfono, `camara` y
 /// `resolucion` cambian de forma (cámara frontal/trasera y un nivel de calidad)
 /// y no existe `carpeta_resultados`; el resto de claves es igual.
 library;

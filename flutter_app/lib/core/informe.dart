@@ -1,5 +1,5 @@
 /// Registro de la sesión: capturas en la carpeta de la sesión; CSV y gráfica en
-/// su subcarpeta Informe/. Equivalente de `strabismus/informe.py`.
+/// su subcarpeta Informe/. Equivalente de `prototipo_python/strabismus/informe.py`.
 ///
 /// No dibuja nada: las imágenes y la gráfica se le entregan ya codificadas.
 library;

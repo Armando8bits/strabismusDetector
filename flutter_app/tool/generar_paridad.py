@@ -1,7 +1,7 @@
 """Genera test/datos/paridad.json ejecutando la versión Python (la referencia).
 
 Uso, desde flutter_app/:  python tool/generar_paridad.py
-Repetirlo cada vez que cambie strabismus/analisis.py o strabismus/sesion.py.
+Repetirlo cada vez que cambie analisis.py o sesion.py en prototipo_python/strabismus/.
 """
 import contextlib
 import io
@@ -13,7 +13,7 @@ import sys
 import numpy as np
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAIZ = os.path.dirname(APP)
+RAIZ = os.path.join(os.path.dirname(APP), "prototipo_python")
 sys.path[:0] = [RAIZ, os.path.join(RAIZ, "tests")]
 
 from strabismus import analisis as A          # noqa: E402

@@ -1,10 +1,10 @@
 # Detector de Estrabismo (Flutter, Android)
 
-Versión para teléfono del [detector en Python](../README.md). Mide la posición del iris de cada ojo con MediaPipe FaceMesh, estima si hay desviación ocular y deja un informe de cada sesión.
+Versión para teléfono del [prototipo en Python](../prototipo_python/README.md). Mide la posición del iris de cada ojo con MediaPipe FaceMesh, estima si hay desviación ocular y deja un informe de cada sesión.
 
 > **Aviso:** no es un dispositivo médico ni un diagnóstico. Todo valor en grados o dioptrías prismáticas es una **estimación**.
 
-La medición, los umbrales, el cover test, la calibración y los archivos de salida son los descritos en el [README principal](../README.md#cómo-funciona). Aquí solo se explica lo que cambia en el teléfono.
+La medición, los umbrales, el cover test, la calibración y los archivos de salida son los descritos en el [README del prototipo](../prototipo_python/README.md#cómo-funciona). Aquí solo se explica lo que cambia en el teléfono.
 
 ## Requisitos e instalación
 
@@ -96,7 +96,7 @@ Cada sesión crea la misma carpeta y los mismos archivos que la versión Python 
 
 ```
 lib/
-├── core/         Dart puro, sin cámara ni interfaz (equivale a strabismus/*.py)
+├── core/         Dart puro, sin cámara ni interfaz (equivale a ../prototipo_python/strabismus/*.py)
 │   ├── analisis.dart      medición, cover test, calibración y montaje
 │   ├── sesion.dart        máquina de estados
 │   ├── estadisticas.dart  contadores de la sesión
@@ -116,7 +116,7 @@ lib/
 flutter test
 ```
 
-`test/paridad_test.dart` comprueba que Dart decide lo mismo que Python con las mismas entradas (caras sintéticas y sesiones completas). **Si cambia `strabismus/analisis.py` o `sesion.py`**, regenere los datos y aplique el mismo cambio en Dart:
+`test/paridad_test.dart` comprueba que Dart decide lo mismo que Python con las mismas entradas (caras sintéticas y sesiones completas). **Si cambia `prototipo_python/strabismus/analisis.py` o `sesion.py`**, regenere los datos y aplique el mismo cambio en Dart:
 
 ```bash
 python tool/generar_paridad.py
@@ -139,7 +139,7 @@ Prepare el teléfono ([CONFIGURAR_TELEFONO.md](CONFIGURAR_TELEFONO.md)) y colóq
 | 7 | **Cover test** | Se completan las tres fases y aparece un resultado | | |
 | 8 | Pulsar la **X** | El informe con las capturas, la gráfica y el resumen | | |
 
-La prueba 4 indica el ruido real de la cámara del teléfono y si los umbrales actuales sirven. El [plan de pruebas](../docs/casos_de_prueba.md) de la versión de escritorio tiene casos más detallados.
+La prueba 4 indica el ruido real de la cámara del teléfono y si los umbrales actuales sirven. El [plan de pruebas](../prototipo_python/docs/casos_de_prueba.md) de la versión de escritorio tiene casos más detallados.
 
 Al terminar, vuelva a activar el **Bloqueador automático** y apague la **depuración por USB**.
 

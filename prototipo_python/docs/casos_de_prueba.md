@@ -9,6 +9,7 @@ Plan de pruebas con **cámara real y una persona**. Complementa las pruebas auto
 - Ejecuta cada caso, anota el resultado en la columna **Res.** (`OK` / `FALLA` / `N/A`) y las observaciones en **Notas**.
 - Cada sesión crea su carpeta en `resultados/`; revisa ahí los archivos cuando el caso lo pida.
 - Para identificar cada ejecución usa un código: `python strabismusD.py --paciente CP-07`.
+- Los comandos se ejecutan desde la carpeta `prototipo_python/`.
 - Antes de empezar: `pip install -r requirements.txt` y `pytest` en verde.
 
 ### Material

@@ -1,6 +1,6 @@
 /// Máquina de estados de una sesión (Dart puro: se prueba con muestras sintéticas).
 ///
-/// Equivalente de `strabismus/sesion.py`; las teclas se sustituyen por métodos.
+/// Equivalente de `prototipo_python/strabismus/sesion.py`; las teclas se sustituyen por métodos.
 library;
 
 import 'dart:collection';

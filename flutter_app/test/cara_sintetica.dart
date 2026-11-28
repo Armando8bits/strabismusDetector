@@ -1,4 +1,4 @@
-// Cara sintética para las pruebas (equivale a `cara()` de tests/test_analisis.py).
+// Cara sintética para las pruebas (equivale a `cara()` de prototipo_python/tests/test_analisis.py).
 import 'dart:math' as math;
 
 import 'package:strabismus_detector/core/analisis.dart';
