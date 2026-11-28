@@ -145,6 +145,68 @@ def test_parpadeo_corto_no_es_incidencia():
     assert ses.est.incidencias == []
 
 
+# ----------------------------------------------------------------- mediciones antiguas
+def test_sin_cara_no_confirma_ni_repite_mediciones_antiguas():
+    ses, t = Sesion(), 0.0
+    t, c = correr(ses, -3.0, 10, t)                      # lo justo para evaluar
+    assert c == [] and ses.racha == 1
+    t, c = correr(ses, None, 600, t, motivo="sin cara")
+    assert c == [] and ses.pendiente is None
+    assert (ses.est.evaluados, ses.est.tropia) == (1, 1)
+    assert ses.estado_vivo().startswith("vergencia: --")
+    ses.tecla(ord("s"), t)
+    assert ses.ultimo.tipo == "insuficiente"
+
+
+def test_parpadeo_corto_ni_suma_ni_reinicia():
+    ses, t = Sesion(), 0.0
+    t, _ = correr(ses, -3.0, 15, t)
+    racha = ses.racha
+    t, c = correr(ses, None, 20, t, motivo="parpadeo / ojos no visibles")   # 0.6 s
+    assert c == [] and ses.racha == racha and len(ses.vivo) == 15
+    assert not any(np.isnan(v) for _, v, _ in ses.est.serie[9:])            # la gráfica no se corta
+    t, c = correr(ses, -3.0, ses.persistencia - racha, t)
+    assert c == [("automatico_desviacion", "tropia")]
+
+
+def test_tras_un_hueco_hacen_falta_mediciones_nuevas():
+    ses, t = Sesion(), 0.0
+    t, _ = correr(ses, -3.0, 15, t)
+    t, _ = correr(ses, None, 40, t, motivo="cabeza girada")                 # 1.2 s
+    assert len(ses.vivo) == 0 and ses.racha == 0 and np.isnan(ses.est.serie[-1][1])
+    t, _ = correr(ses, 0.0, ses.ventana // 2 - 1, t)
+    assert ses.estado_vivo().startswith("vergencia: --")
+    t, _ = correr(ses, 0.0, 1, t)
+    assert ses.estado_vivo().startswith("vergencia +0.0")
+
+
+def test_caduca_tambien_al_pulsar_s_sin_frames_nuevos():
+    ses, t = Sesion(), 0.0
+    t, _ = correr(ses, 0.0, 30, t)
+    ses.tecla(ord("s"), t + 2.0)
+    assert ses.ultimo.tipo == "insuficiente"
+
+
+def test_un_solo_ojo_no_cuenta_para_el_monitor_en_vivo():
+    ses, t = Sesion(), 0.0
+    t, _ = correr(ses, -3.0, 10, t)
+    for _ in range(100):
+        t += 0.03
+        ses.procesar(A.Muestra(t, (0.0, 0.0), None), t)
+    assert ses.pendiente is None and ses.racha == 0 and ses.est.evaluados == 1
+
+
+def test_un_hueco_no_duplica_la_captura_si_la_desviacion_sigue():
+    ses, t = Sesion(), 0.0
+    t, c = correr(ses, -3.0, 40, t)
+    assert c == [("automatico_desviacion", "tropia")]
+    t, _ = correr(ses, None, 60, t, motivo="sin cara")
+    t, c = correr(ses, -3.0, 60, t)
+    assert c == []
+    t, c = correr(ses, 0.0, 60, t)
+    assert c == [("automatico_normalizado", "ninguna")]
+
+
 # ----------------------------------------------------------------- Registro / informe
 def sesion_con_desviacion():
     ses, t = Sesion(), 0.0

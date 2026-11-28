@@ -82,7 +82,7 @@ class Estadisticas:
         self._alerta = False
         self._alertado = False
 
-    def frame(self, t, muestra, motivo, h_vivo=None, res_vivo=None):
+    def frame(self, t, muestra, motivo, h_vivo=None, res_vivo=None, en_serie=True):
         if self.t_ini is None:
             self.t_ini = t
         self.t_ultimo = t
@@ -101,7 +101,7 @@ class Estadisticas:
                 self.devs.append(abs(h_vivo.vergencia_mm) if h_vivo.vergencia_mm is not None else 0.0)
         if res_vivo is not None and res_vivo.vergencia is not None:
             self.serie.append((t, res_vivo.vergencia, res_vivo.disparidad_vertical))
-        else:
+        elif en_serie:
             self.serie.append((t, NAN, NAN))
 
         self._vista(t, muestra is None and motivo in SIN_VISTA, motivo)

@@ -4,6 +4,8 @@ Detector de estrabismo (prototipo de **cribado**) que usa la cámara web. Mide l
 
 > **Aviso:** no es un dispositivo médico ni un diagnóstico. El resultado es una ayuda previa a la revisión por un profesional. Todo valor en grados o dioptrías prismáticas es una **estimación**.
 
+Este documento describe la versión de escritorio (Python). Hay también una [versión para Android hecha en Flutter](flutter_app/README.md).
+
 ## Índice
 
 1. [Cómo funciona](#cómo-funciona)
@@ -100,9 +102,11 @@ Las teclas solo funcionan con la ventana enfocada. Con la ventana de otra aplica
 
 ### Monitor en vivo
 
-Siempre activo mientras no haya una prueba en curso. Cada frame se evalúa con la **mediana de los últimos 20 frames válidos** (`ventana_vivo`), lo que suaviza el ruido. La barra superior muestra la vergencia y la disparidad vertical actuales.
+Siempre activo mientras no haya una prueba en curso. Cada frame con medición de **ambos ojos** se evalúa con la **mediana de los últimos 20 de esos frames** (`ventana_vivo`), lo que suaviza el ruido. La barra superior muestra la vergencia y la disparidad vertical actuales.
 
-Para evitar falsos positivos por ruido o parpadeos, una desviación solo se considera un evento si se **sostiene durante 12 frames consecutivos** (`frames_persistencia`). En ese momento se guarda una captura (origen `automatico_desviacion`), se imprime en la consola y suena un aviso. Mientras la desviación continúe, no se vuelve a guardar.
+**Las mediciones caducan:** si pasa más de **1 segundo** sin medir ambos ojos (sin cara, cabeza girada, un ojo no visible), se borran las guardadas y la cuenta empieza de nuevo. La barra muestra `--` hasta reunir 10 mediciones nuevas. Los frames sin medición, como un parpadeo, ni suman ni reinician la cuenta.
+
+Para evitar falsos positivos por ruido o parpadeos, una desviación solo se considera un evento si se **sostiene durante 12 mediciones seguidas** (`frames_persistencia`). En ese momento se guarda una captura (origen `automatico_desviacion`), se imprime en la consola y suena un aviso. Mientras la desviación continúe, no se vuelve a guardar, aunque se deje de ver la cara un rato: solo una medición normal la da por terminada.
 
 ### Medición binocular (`m`)
 
@@ -147,7 +151,7 @@ Una captura son **dos imágenes** (la marcada, con los iris dibujados y los text
 | `medicion_m` | Una medición `m` termina con desviación |
 | `cover_c` | Un cover test termina con tropía o foria |
 
-**Casos sin desviación:** para no llenar el registro, no se guardan de forma continua. Solo se guarda **uno** cuando, después de haber guardado una desviación, la medición vuelve a la normalidad de forma sostenida (`tipo = ninguna`). Hasta que haya otra desviación no se guarda ninguno más. Con `s` se puede guardar en cualquier momento el estado actual, con o sin desviación.
+**Casos sin desviación:** para no llenar el registro, no se guardan de forma continua. Solo se guarda **uno** cuando, después de haber guardado una desviación, la medición vuelve a la normalidad de forma sostenida (`tipo = ninguna`). Hasta que haya otra desviación no se guarda ninguno más. Con `s` se puede guardar en cualquier momento el estado actual, con o sin desviación; si en el último segundo no se han medido ambos ojos, queda como `insuficiente`.
 
 ### Avisos
 
@@ -228,7 +232,7 @@ Dos columnas (`clave;valor`), escrito al cerrar:
 |-------|-----------|
 | `sesion_inicio`, `sesion_fin`, `duracion_s`, `paciente` | Datos de la sesión |
 | `frames_total`, `frames_con_cara_pct`, `frames_validos_pct` | Calidad de la señal |
-| `frames_evaluados_en_vivo`, `frames_con_desviacion_pct` | Fracción del monitor en vivo con desviación |
+| `frames_evaluados_en_vivo`, `frames_con_desviacion_pct` | Fracción del monitor en vivo con desviación (solo cuentan los frames con medición nueva de ambos ojos) |
 | `desviacion_media_mm`, `desviacion_max_mm` | Magnitud de las desviaciones detectadas |
 | `capturas_total`, `capturas_<tipo>`, `capturas_<tipo>_<ojo>`, `capturas_manuales` | Capturas guardadas por tipo y por ojo |
 | `distancia_mediana_est_cm` | Distancia mediana estimada |
@@ -248,7 +252,8 @@ Vergencia (azul) y disparidad vertical (naranja) en el tiempo, con:
 
 - la **zona normal** (±`horizontal_mm`) sombreada en verde;
 - los **tramos sin ver la cara** en gris;
-- una línea vertical por cada **captura guardada** (roja: desviación, verde: normalizado).
+- una línea vertical por cada **captura guardada** (roja: desviación, verde: normalizado);
+- un **corte en las líneas** cuando pasa más de 1 segundo sin medir ambos ojos.
 
 Muestra si la desviación es constante, intermitente o un sesgo del montaje. Solo se genera si hubo mediciones válidas en el monitor en vivo.
 
@@ -324,7 +329,7 @@ Los valores que falten o sean inválidos se sustituyen por los de por defecto.
 | `resolucion` | `[1280, 960]` | enteros 160 – 8192 | Resolución pedida a la cámara (si no la admite, usa otra) |
 | `fov_horizontal_grados` | `65.0` | 20 – 150 | Campo de visión horizontal, para estimar la distancia |
 | `ventana_vivo` | `20` | entero 4 – 300 | Frames para la mediana del monitor en vivo |
-| `frames_persistencia` | `12` | entero 1 – 600 | Frames consecutivos para marcar un evento |
+| `frames_persistencia` | `12` | entero 1 – 600 | Mediciones seguidas para marcar un evento |
 | `duracion_ruido_s` | `3.0` | 1 – 60 | Duración de la calibración (`k`) |
 | `duracion_medicion_s` | `5.0` | 1 – 60 | Duración de la medición (`m`) |
 | `segundos_sin_vista` | `3.0` | 0.5 – 600 | Segundos sin ver la cara antes de avisar |
@@ -353,7 +358,9 @@ strabismusDetector/
 │   ├── analisis.py       medición, análisis y chequeo de montaje (sin cámara)
 │   ├── informe.py        capturas, CSV, resumen, incidencias y gráfica
 │   └── config.py         lectura de config.json y calibración
-├── tests/                pruebas (pytest)
+├── tests/                pruebas automáticas (pytest)
+├── docs/                 plan de pruebas manuales
+├── flutter_app/          versión para Android (Flutter)
 └── resultados/           una carpeta por sesión (no se versiona)
 ```
 
@@ -366,6 +373,8 @@ pytest
 ```
 
 Incluyen una prueba de extremo a extremo (`tests/test_app.py`) que ejecuta la app completa con una cámara y un MediaPipe simulados, y una prueba con entradas aleatorias de la máquina de estados. Cubren la medición (mm, invariancia a la inclinación y a la distancia, parpadeo, cabeza girada), el cover test, la calibración, el chequeo de montaje, la configuración, la lógica de eventos (un solo caso normal tras una desviación, `s`, pérdidas de vista) y la escritura de CSV, resumen y gráfica.
+
+Para comprobar la app con la cámara real (lo que `pytest` no cubre) hay un plan de pruebas manuales en [docs/casos_de_prueba.md](docs/casos_de_prueba.md).
 
 ## Limitaciones y problemas frecuentes
 

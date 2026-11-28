@@ -7,6 +7,7 @@ from . import config
 from .informe import Estadisticas
 
 MENSAJE_INICIAL = "m: medir | c: cover test | k: calibrar | s: guardar | q: salir"
+CADUCIDAD_S = 1.0   # más tiempo sin medir ambos ojos y las muestras en vivo dejan de valer
 
 
 class Sesion:
@@ -23,7 +24,8 @@ class Sesion:
         self.mensaje = MENSAJE_INICIAL
         self.ultimo = None                 # último Hallazgo
         self.montaje = None                # último A.Montaje (lo fija quien captura)
-        self.vivo = collections.deque(maxlen=self.ventana)
+        self.vivo = collections.deque(maxlen=self.ventana)   # solo muestras con ambos ojos
+        self.t_binocular = None            # instante de la última muestra de self.vivo
         self.racha = 0
         self.racha_normal = 0
         self.evento_activo = False
@@ -55,6 +57,7 @@ class Sesion:
             self.acc = (A.Acumulador(t, 0.6, 0.1), A.Acumulador(t, 1.9, 1.2))
             self.mensaje = "Fase 3/3: sin cubierta, no mueva la mirada..."
         elif k == ord("s") and self.modo == "vivo":  # guarda el estado actual (también "sin desviación")
+            self._caducar(t)
             self.ultimo = A.evaluar_binocular(self._resumen_vivo(), self.umbrales)
             self.pendiente = "manual"
         elif k == 27 and self.modo != "vivo":  # ESC cancela
@@ -64,10 +67,13 @@ class Sesion:
     # ---------------- por frame ----------------
     def procesar(self, m, t, motivo=""):
         """m: Muestra o None; motivo: por qué no hay muestra. Avanza la máquina de estados."""
-        if m is not None:
-            if self.modo == "vivo":
-                self.vivo.append(m)
-            elif isinstance(self.acc, tuple):
+        self._caducar(t)
+        nueva = self.modo == "vivo" and m is not None and m.vergencia is not None
+        if nueva:
+            self.vivo.append(m)
+            self.t_binocular = t
+        if m is not None and self.modo != "vivo":
+            if isinstance(self.acc, tuple):
                 for a in self.acc:
                     a.agregar(m)
             elif self.acc is not None:
@@ -107,8 +113,10 @@ class Sesion:
                 self._resultado(A.analizar_cover(self.ojo_cubierto, f["basal"], f["durante"],
                                                  r_ini, r_fin, self.umbrales), "cover_c")
 
-        h, res = self._monitor_vivo()
-        self.est.frame(t, m, motivo, h, res)
+        h, res = self._monitor_vivo(nueva)
+        # un frame suelto sin medición (parpadeo) no corta la gráfica; un hueco caducado sí
+        en_serie = nueva or self.modo != "vivo" or self.t_binocular is None
+        self.est.frame(t, m, motivo, h, res, en_serie)
 
     def _resultado(self, h, origen):
         self.ultimo = h
@@ -122,19 +130,32 @@ class Sesion:
     def _volver_a_vivo(self):
         """Fin o cancelación de una prueba: se descartan las muestras previas a ella."""
         self.modo, self.acc = "vivo", None
-        self.vivo.clear()
-        self.racha = self.racha_normal = 0
+        self._olvidar()
         self.evento_activo = False
+
+    def _olvidar(self):
+        self.vivo.clear()
+        self.t_binocular = None
+        self.racha = self.racha_normal = 0
+
+    def _caducar(self, t):
+        """Sin ver ambos ojos durante CADUCIDAD_S, lo medido antes ya no describe el presente.
+        El evento activo se mantiene: solo una medición normal lo da por terminado."""
+        if self.t_binocular is not None and t - self.t_binocular > CADUCIDAD_S:
+            self._olvidar()
 
     def _resumen_vivo(self):
         n = self.ventana // 2
         return A.resumir(list(self.vivo), minimo=n) if len(self.vivo) >= n else None
 
-    def _monitor_vivo(self):
+    def _monitor_vivo(self, nueva):
         """Detección continua con persistencia (evita falsos positivos por ruido/parpadeo).
-        Devuelve (Hallazgo, Resumen) del frame, o (None, None) fuera del modo vivo."""
+        Solo avanza con una medición nueva de ambos ojos: los demás frames ni suman ni reinician.
+        Devuelve (Hallazgo, Resumen) del frame, o (None, None) si no se evaluó."""
         if self.modo != "vivo":
             self.racha = self.racha_normal = 0
+            return None, None
+        if not nueva:
             return None, None
         res = self._resumen_vivo()
         h = A.evaluar_binocular(res, self.umbrales)
@@ -143,8 +164,8 @@ class Sesion:
             self.racha_normal = 0
         else:
             self.racha = 0
-            self.evento_activo = False
             if h.tipo == "ninguna":
+                self.evento_activo = False
                 self.racha_normal += 1
         # Tras una desviación guardada, se guarda UN caso "sin desviación" cuando se normaliza
         # de forma sostenida; no se guardan más hasta que haya otra desviación (o se pulse 's').

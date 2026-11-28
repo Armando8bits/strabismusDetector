@@ -1,0 +1,26 @@
+name: strabismus_detector
+description: "Detector de estrabismo (prototipo de cribado)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  archive: ^4.7.1
+  camera: ^0.12.0+2
+  # Fijado: las versiones posteriores piden un Flutter más nuevo y traen el modelo y los binarios.
+  mediapipe_face_mesh: 3.1.0
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
